@@ -27,7 +27,8 @@
 <div class="field"><label for="seed">Semilla del mundo</label><input id="seed" maxlength="24" value="MISTRAL-042" autocomplete="off"></div>
 <div class="field"><label for="biome">Tipo de mundo</label><select id="biome"><option value="temperate">Tierras templadas</option><option value="mystic">Bosque encantado</option><option value="frozen">Tierras heladas</option><option value="volcanic">Islas volcánicas</option></select></div>
 <div class="field"><label for="water">Nivel del agua</label><select id="water"><option value="low">Costas amplias</option><option value="normal" selected>Equilibrado</option><option value="high">Archipiélago</option></select></div>
-<div class="actions"><button class="primary" id="generate">✦ Generar mundo</button><button class="secondary" id="random">⟳ Sorprendeme</button><button class="secondary" id="download">↓ Descargar mapa PNG</button></div></aside>
+<div class="actions"><button class="primary" id="generate">✦ Generar mundo</button><button class="secondary" id="random">⟳ Sorprendeme</button><button class="secondary" id="download">↓ Descargar mapa PNG</button>
+<button class="secondary" id="exportJson">{} Exportar datos JSON</button></div></aside>
 </main>
 <section class="stats" aria-live="polite"><div class="stat"><small>Superficie terrestre</small><strong id="landStat">—</strong></div><div class="stat"><small>Elementos descubiertos</small><strong id="featureStat">—</strong></div><div class="stat"><small>Bioma dominante</small><strong id="biomeStat">—</strong></div></section>
 <footer>HECHO CON JAVASCRIPT + CANVAS · CADA PIXEL TIENE UNA HISTORIA</footer></div>
@@ -65,7 +66,34 @@ $('seedLabel').textContent='SEED: '+seed.toUpperCase();$('landStat').textContent
 function generate(){const seed=$('seed').value.trim().slice(0,24)||'WORLD';$('seed').value=seed;draw(seed,$('biome').value,$('water').value)}
 $('generate').addEventListener('click',generate);$('random').addEventListener('click',()=>{const words=['MISTRAL','EMBER','FERN','SOLSTICE','WILLOW','AURORA','THISTLE','MOON'];$('seed').value=words[Math.random()*words.length|0]+'-'+Math.random().toString(36).slice(2,7).toUpperCase();generate()});
 $('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});
-$('download').addEventListener('click',()=>{const a=document.createElement('a');a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.png';a.href=canvas.toDataURL('image/png');a.click()});generate();
+$('download').addEventListener('click',()=>{const a=document.createElement('a');a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+$('exportJson').addEventListener('click',()=>{
+const biome=$('biome').value,water=$('water').value;
+const features=[
+{type:'village',name:'Asentamiento central',x:31,y:19},
+{type:'house',name:'Casa',x:29,y:18},
+{type:'house',name:'Casa',x:33,y:20}
+];
+const mapData={
+format:'worldseed-map',
+format_version:1,
+generator:{name:'Worldseed',version:'1.0.0'},
+created_at:new Date().toISOString(),
+seed:currentSeed,
+settings:{biome,water},
+dimensions:{width:W,height:H,tile_size:S,pixel_width:W*S,pixel_height:H*S},
+terrain:grid.map(row=>row.slice()),
+legend:{
+water:'Agua profunda',shallow:'Agua poco profunda',sand:'Arena',
+grass:'Pradera',forest:'Bosque',rock:'Roca o montaña',snow:'Nieve'
+},
+features
+};
+const blob=new Blob([JSON.stringify(mapData,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.json';
+a.click();URL.revokeObjectURL(url);
+});generate();
 const fx=document.getElementById('fx'),fctx=fx.getContext('2d');
 let motes=[],moteSeed=0;
 function resetMotes(){const r=rng(hash(currentSeed+'|ambience'));motes=[];for(let i=0;i<44;i++)motes.push({x:r()*W*S,y:r()*H*S,phase:r()*6.28,speed:.25+r()*.65,size:1+(r()*2|0)});moteSeed=hash(currentSeed)}
