@@ -90,8 +90,12 @@ features
 };
 const blob=new Blob([JSON.stringify(mapData,null,2)],{type:'application/json'});
 const url=URL.createObjectURL(blob),a=document.createElement('a');
-a.href=url;a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.json';
-a.click();URL.revokeObjectURL(url);
+a.href=url;
+a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.json';
+a.style.display='none';
+document.body.appendChild(a);
+a.click();
+setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},1500);
 });generate();
 const fx=document.getElementById('fx'),fctx=fx.getContext('2d');
 let motes=[],moteSeed=0;
