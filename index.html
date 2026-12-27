@@ -67,9 +67,9 @@ $('generate').addEventListener('click',generate);$('random').addEventListener('c
 $('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});$('biome').addEventListener('change',generate);$('water').addEventListener('change',generate);
 $('download').addEventListener('click',()=>{const a=document.createElement('a');a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.png';a.href=canvas.toDataURL('image/png');a.click()});generate();
 const fx=document.getElementById('fx'),fctx=fx.getContext('2d');
-let motes=[];
-function resetMotes(){const r=rng(hash(currentSeed+'|ambience'));motes=[];for(let i=0;i<44;i++)motes.push({x:r()*W*S,y:r()*H*S,phase:r()*6.28,speed:.25+r()*.65,size:1+(r()*2|0)})}
-function animate(now){const t=now/1000;fctx.clearRect(0,0,fx.width,fx.height);
+let motes=[],moteSeed=0;
+function resetMotes(){const r=rng(hash(currentSeed+'|ambience'));motes=[];for(let i=0;i<44;i++)motes.push({x:r()*W*S,y:r()*H*S,phase:r()*6.28,speed:.25+r()*.65,size:1+(r()*2|0)});moteSeed=hash(currentSeed)}
+function animate(now){if(moteSeed!==hash(currentSeed))resetMotes();const t=now/1000;fctx.clearRect(0,0,fx.width,fx.height);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const tile=terrain[y]?.[x];if(tile!=='water'&&tile!=='shallow')continue;const phase=(x*1.71+y*2.37)%6.28,cycle=(t*.8+phase)%5;if(cycle<1.8){const xx=x*S+((cycle/1.8)*9|0)+2,yy=y*S+7+Math.sin(t*2+phase)*2;fctx.fillStyle=tile==='water'?'rgba(190,235,231,.48)':'rgba(225,241,207,.55)';fctx.fillRect(xx,yy,4,1)}}
 for(const m of motes){m.x+=Math.sin(t*.7+m.phase)*.18;m.y-=m.speed*.22;if(m.y<0)m.y=H*S-1;const tx=Math.max(0,Math.min(W-1,Math.floor(m.x/S))),ty=Math.max(0,Math.min(H-1,Math.floor(m.y/S)));if(terrain[ty]?.[tx]==='forest'){const pulse=.35+.65*(.5+.5*Math.sin(t*2.8+m.phase));fctx.fillStyle='rgba(255,231,139,'+pulse+')';fctx.fillRect(m.x,m.y,m.size,m.size);if(pulse>.82){fctx.fillStyle='rgba(255,238,176,.2)';fctx.fillRect(m.x-2,m.y-2,m.size+4,m.size+4)}}}
 for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(terrain[y]?.[x]==='forest'&&Math.sin(t*1.7+x*.8+y*.43)>.94){fctx.fillStyle='rgba(178,224,128,.65)';fctx.fillRect(x*S+5,y*S+3,2,1)}
