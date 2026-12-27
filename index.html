@@ -47,7 +47,7 @@ function draw(seed,biome,water){
 currentSeed=seed;const rand=rng(hash(seed+'|'+biome+'|'+water)),elev=noise(rand,8,6),detail=noise(rand,19,14),moist=noise(rand,9,8),p=palettes[biome],grid=Array.from({length:H},()=>Array(W).fill('water'));let land=0,trees=0,peaks=0,ruins=1;
 const at=(x,y)=>y>=0&&y<H&&x>=0&&x<W?grid[y][x]:'water',line=water==='low'?.37:water==='high'?.49:.43;
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const nx=(x-W/2)/(W*.52),ny=(y-H/2)/(H*.52),edge=Math.sqrt(nx*nx+ny*ny),e=elev(x,y)*.62+detail(x,y)*.38-edge*.43,h=e-line;let t='water';if(h>-.075)t='shallow';if(h>-.025)t='sand';if(h>.025)t='grass';if(h>.15&&moist(x,y)>.49)t='forest';if(h>.22&&detail(x,y)>.56)t='rock';if(h>.31&&detail(x,y)>.62)t='snow';if(biome==='frozen'&&t==='grass')t='snow';if(biome==='volcanic'&&t==='snow')t='rock';grid[y][x]=t;if(!['water','shallow'].includes(t))land++}
-for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x],px=x*S,py=y*S;ctx.fillStyle=p[t];ctx.fillRect(px,py,S,S);const r=rand();
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x],px=x*S,py=y*S;ctx.fillStyle=t==='forest'?p.dark:p[t];ctx.fillRect(px,py,S,S);const r=rand();
 if(t==='water'){ctx.fillStyle='#b0dce0';if(r>.76){ctx.fillRect(px+4,py+5,5,1);ctx.fillRect(px+9,py+6,2,1)}}
 else if(t==='shallow'){ctx.fillStyle='#b7d7b3';if(r>.6)ctx.fillRect(px+3,py+9,4,1)}
 else if(t==='sand'){ctx.fillStyle='#b99e65';ctx.fillRect(px+(r*10|0)+2,py+(rand()*10|0)+2,2,2)}
