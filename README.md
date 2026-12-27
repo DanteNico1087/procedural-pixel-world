@@ -1,39 +1,60 @@
 # Worldseed — Procedural Pixel Worlds
 
-Generador interactivo de mapas pixel art construidos mediante algoritmos procedurales. Cada semilla y configuración determinan un mundo reproducible con costas, bosques, montañas, caminos y un pequeño asentamiento.
+Worldseed es un generador interactivo de mapas pixel art creado con algoritmos procedurales. Permite crear mundos 2D para explorar ideas y prototipar escenarios de videojuegos, con una semilla que hace reproducible cada generación.
 
 ## Demo
 
-https://dantenico1087.github.io/procedural-pixel-world/
+[![DEMO](https://img.shields.io/badge/DEMO-Probar%20Worldseed-2878d0?style=for-the-badge)](https://dantenico1087.github.io/procedural-pixel-world/)
 
-La URL estará disponible después de habilitar GitHub Pages.
+Abrí la demo en el navegador para generar y explorar mapas sin instalar nada.
 
 ## Características
 
-- Generación determinista: la misma semilla, bioma y nivel del agua producen el mismo mapa.
-- Cuatro paletas: tierras templadas, bosque encantado, tierras heladas e islas volcánicas.
-- Tres niveles de agua.
-- Terreno generado con ruido interpolado de varias escalas y atenuación radial.
-- Detalles dibujados en Canvas: agua, vegetación, montañas, nieve, senderos y asentamiento.
-- Descarga del mapa en PNG.
-- Interfaz adaptable a escritorio y dispositivos móviles.
-- Sin frameworks, dependencias de ejecución ni compilación.
+- **Mundos reproducibles:** la misma semilla y configuración generan el mismo mapa.
+- **Cuatro biomas:** tierras templadas, bosque encantado, tierras heladas e islas volcánicas.
+- **Tres niveles de agua** para modificar la distribución del terreno.
+- **Terreno procedural:** costas, zonas de agua, vegetación, montañas y variaciones de altura simuladas mediante ruido interpolado de varias escalas.
+- **Elementos del mundo:** asentamiento, casas, ruinas, templos y torres de vigilancia.
+- **Ríos, caminos y puentes** generados según la distribución del terreno.
+- **Detalles animados:** reflejos sobre el agua y pequeños efectos ambientales.
+- **Exportación PNG** para guardar una imagen del mapa.
+- **Exportación JSON** para conservar la información del mundo y utilizarla como base en otros proyectos.
+- **Diseño horizontal adaptable** a escritorio y dispositivos móviles.
+
+## Cómo usarlo
+
+1. Abrí la [demo de Worldseed](https://dantenico1087.github.io/procedural-pixel-world/).
+2. Elegí un bioma y el nivel de agua.
+3. Ingresá o conservá la semilla para controlar la generación.
+4. Presioná **Generar mundo** para aplicar la configuración.
+5. Usá **Sorpréndeme** para obtener una combinación aleatoria.
+6. Descargá el resultado como PNG o prepará el archivo JSON para guardarlo.
+
+## Exportación JSON
+
+El archivo JSON contiene la configuración de generación, las dimensiones del mapa, la matriz de terreno, una leyenda de los tipos de terreno y los elementos generados con sus coordenadas. Los caminos y ríos incluyen sus recorridos; los puentes incluyen su posición y orientación.
+
+El JSON está pensado como dato de partida para un prototipo o para integrarlo y adaptarlo a la lógica de otro proyecto. Worldseed no es, por sí mismo, un motor de videojuegos ni realiza una importación automática a un engine.
 
 ## Ejecutar localmente
 
-Abrí `index.html` en un navegador moderno o serví la carpeta con cualquier servidor estático.
+No requiere instalación de dependencias ni proceso de compilación:
 
-## Publicar con GitHub Pages
+1. Cloná o descargá este repositorio.
+2. Abrí `index.html` en un navegador moderno.
 
-1. Abrí **Settings → Pages** en este repositorio.
-2. En **Build and deployment**, seleccioná **Deploy from a branch**.
-3. Elegí la rama `main` y la carpeta `/(root)`.
-4. Guardá y esperá a que termine el despliegue.
-5. La URL esperada es https://dantenico1087.github.io/procedural-pixel-world/
+También podés servir la carpeta con cualquier servidor estático local.
 
 ## Tecnologías
 
-HTML5 · CSS · JavaScript · Canvas 2D API
+- HTML5
+- CSS
+- JavaScript
+- Canvas 2D API
+
+## Publicación
+
+El proyecto se publica mediante GitHub Pages desde la rama `main`, carpeta raíz (`/(root)`).
 
 ## Licencia
 
