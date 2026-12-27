@@ -22,7 +22,7 @@
 <section class="intro"><div class="eyebrow">UN MUNDO NUEVO EN CADA SEMILLA</div><h1>Mundos que nacen<br>del <span>código.</span></h1><p>Un generador de mundos pixel art. Cada terreno se construye mediante algoritmos: explorá islas, bosques, montañas y secretos que nunca se repiten.</p></section>
 <main class="workspace">
 <section class="panel" aria-label="Mapa procedural"><div class="top"><span>◆ TERRITORIO GENERADO</span><span class="live">● MUNDO ACTIVO</span></div><div class="canvas-wrap"><div class="frame"><canvas id="world" width="1024" height="576" aria-label="Mapa pixel art generado proceduralmente"></canvas><canvas id="fx" width="1024" height="576" aria-hidden="true"></canvas></div></div><div class="foot"><span id="seedLabel">SEED: —</span><span>64 × 36 TILES · 16 PX</span></div>
-<div class="legend"><span><i class="sw" style="background:#397b58"></i>Bosque</span><span><i class="sw" style="background:#d6bd78"></i>Playa</span><span><i class="sw" style="background:#397caa"></i>Agua</span><span><i class="sw" style="background:#89949a"></i>Montaña</span><span><i class="sw" style="background:#dce9df"></i>Nieve</span></div></section>
+<div class="legend"><span><i class="sw" style="background:#397b58"></i>Bosque</span><span><i class="sw" style="background:#d6bd78"></i>Playa</span><span><i class="sw" style="background:#397caa"></i>Agua</span><span><i class="sw" style="background:#4b9bb5"></i>Río</span><span><i class="sw" style="background:#89949a"></i>Montaña</span><span><i class="sw" style="background:#dce9df"></i>Nieve</span></div></section>
 <aside class="panel controls"><h2>Forjá tu mundo</h2><p class="sub">Elegí el bioma y el nivel del agua; el mundo cambia cuando pulsás Generar. La misma semilla siempre produce el mismo mapa.</p>
 <div class="field"><label for="seed">Semilla del mundo</label><input id="seed" maxlength="24" value="MISTRAL-042" autocomplete="off"></div>
 <div class="field"><label for="biome">Tipo de mundo</label><select id="biome"><option value="temperate">Tierras templadas</option><option value="mystic">Bosque encantado</option><option value="frozen">Tierras heladas</option><option value="volcanic">Islas volcánicas</option></select></div>
@@ -30,7 +30,7 @@
 <div class="actions"><button class="primary" id="generate">✦ Generar mundo</button><button class="secondary" id="random">⟳ Sorprendeme</button><button class="secondary" id="download">↓ Descargar mapa PNG</button>
 <button class="secondary" id="exportJson">{} Preparar datos JSON</button><a id="jsonDownloadLink" hidden style="color:#9dd8ff;font-size:13px;margin-top:8px" download="worldseed-map.json">↓ Descargar archivo JSON</a><p id="jsonStatus" aria-live="polite" style="font-size:12px;color:#b8c8d8;margin:4px 0 0"></p></div></aside>
 </main>
-<section class="stats" aria-live="polite"><div class="stat"><small>Superficie terrestre</small><strong id="landStat">—</strong></div><div class="stat"><small>Elementos descubiertos</small><strong id="featureStat">—</strong></div><div class="stat"><small>Bioma dominante</small><strong id="biomeStat">—</strong></div></section>
+<section class="stats" aria-live="polite"><div class="stat"><small>Superficie terrestre</small><strong id="landStat">—</strong></div><div class="stat"><small>Detalles generados</small><strong id="featureStat">—</strong></div><div class="stat"><small>Bioma dominante</small><strong id="biomeStat">—</strong></div></section>
 <footer>HECHO CON JAVASCRIPT + CANVAS · CADA PIXEL TIENE UNA HISTORIA</footer></div>
 <script>
 (()=>{'use strict';
@@ -147,31 +147,40 @@ if(village){
  const destinations=currentFeatures.filter(f=>['house','ruins','temple','watchtower'].includes(f.type));
  function findRoad(target){
   const startIndex=village.y*W+village.x,goalIndex=target.y*W+target.x;
+  const occupied=new Set(currentFeatures
+   .filter(f=>['house','ruins','temple','watchtower','village_center'].includes(f.type))
+   .map(f=>f.y*W+f.x));
   const prev=new Int32Array(W*H);prev.fill(-1);
   const seen=new Uint8Array(W*H),todo=[startIndex];seen[startIndex]=1;
-  for(let head=0;head<todo.length&& !seen[goalIndex];head++){
+  for(let head=0;head<todo.length&&!seen[goalIndex];head++){
    const index=todo[head],x=index%W,y=(index/W)|0;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-    const nx=x+dx,ny=y+dy,ni=ny*W+nx;
-    if(nx<0||nx>=W||ny<0||ny>=H||seen[ni])continue;
+    const nx=x+dx,ny=y+dy;
+    if(nx<0||nx>=W||ny<0||ny>=H)continue;
+    const ni=ny*W+nx;
+    if(seen[ni]||(occupied.has(ni)&&ni!==goalIndex))continue;
     if(!['grass','sand','forest','river'].includes(grid[ny][nx])&&ni!==goalIndex)continue;
     seen[ni]=1;prev[ni]=index;todo.push(ni);
    }
   }
   if(!seen[goalIndex])return [];
   const path=[];for(let i=goalIndex;i!==-1;i=prev[i]){path.push({x:i%W,y:(i/W)|0});if(i===startIndex)break}
-  return path.reverse();
+  path.reverse();
+  // El camino termina junto a la construcción, sin dibujarse encima de ella.
+  if(path.length>1)path.pop();
+  return path;
  }
  for(const target of destinations){
   const path=findRoad(target);if(path.length<2)continue;
-  const riverIndex=path.findIndex(q=>grid[q.y][q.x]==='river');
   ctx.strokeStyle='#594b3b';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
   path.forEach((q,i)=>{const x=q.x*S+8,y=q.y*S+8;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
   ctx.strokeStyle='#b99b68';ctx.lineWidth=2;ctx.beginPath();
   path.forEach((q,i)=>{const x=q.x*S+8,y=q.y*S+8;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
   currentFeatures.push({id:'feature-'+(currentFeatures.length+1),type:'road',points:path.map(q=>({x:q.x,y:q.y}))});
-  if(riverIndex>0){
-   const q=path[riverIndex],before=path[Math.max(0,riverIndex-1)],after=path[Math.min(path.length-1,riverIndex+1)];
+  // Cada celda fluvial atravesada recibe su propio tramo de puente.
+  for(let i=0;i<path.length;i++){
+   const q=path[i];if(grid[q.y][q.x]!=='river')continue;
+   const before=path[Math.max(0,i-1)],after=path[Math.min(path.length-1,i+1)];
    const horizontal=before.y===after.y;
    ctx.strokeStyle='#684d37';ctx.lineWidth=7;ctx.beginPath();
    if(horizontal){ctx.moveTo(q.x*S+3,q.y*S+8);ctx.lineTo(q.x*S+13,q.y*S+8)}
