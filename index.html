@@ -35,7 +35,7 @@
 <script>
 (()=>{'use strict';
 const canvas=document.getElementById('world'),ctx=canvas.getContext('2d',{alpha:false}),$=id=>document.getElementById(id),W=64,H=36,S=16;
-let currentSeed='MISTRAL-042',currentBiome='temperate',currentWater='normal',terrain=[];
+let currentSeed='MISTRAL-042',currentBiome='temperate',currentWater='normal',terrain=[],currentFeatures=[];
 const palettes={
 temperate:{water:'#286b91',shallow:'#398eaa',sand:'#d6bd78',grass:'#6eaa65',dark:'#397b58',tree:'#28634e',leaf:'#4d9663',rock:'#89949a',snow:'#dce9df',accent:'#e6d39a'},
 mystic:{water:'#315f83',shallow:'#4c8790',sand:'#b5a477',grass:'#63956d',dark:'#386b60',tree:'#28534e',leaf:'#65977b',rock:'#858a9b',snow:'#d3dfdc',accent:'#b9a5d7'},
@@ -57,10 +57,58 @@ else if(t==='forest'){ctx.fillStyle='#397b58';ctx.fillRect(px+2,py+2,12,12);ctx.
 else if(t==='rock'){ctx.fillStyle='#626f7a';ctx.fillRect(px+2,py+7,12,7);ctx.fillStyle='#aab4b7';ctx.fillRect(px+5,py+3,7,6);ctx.fillStyle='#d2d8d3';ctx.fillRect(px+7,py+3,3,2);peaks++}
 else if(t==='snow'){ctx.fillStyle='#a8c3c6';ctx.fillRect(px+2,py+8,12,6);ctx.fillStyle='#f2f6ed';ctx.fillRect(px+5,py+3,8,7);ctx.fillRect(px+3,py+7,5,4);peaks++}}
 for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(grid[y][x]==='sand'&&[at(x+1,y),at(x-1,y),at(x,y+1),at(x,y-1)].includes('shallow')){ctx.fillStyle='#ead79a';ctx.fillRect(x*S+2,y*S+2,2,2)}
-let px=31,py=20;for(let i=0;i<27;i++){if(['grass','forest','sand'].includes(at(px,py))){ctx.fillStyle='#b99b68';ctx.fillRect(px*S+5,py*S+5,6,6);ctx.fillStyle='#d4bd85';ctx.fillRect(px*S+6,py*S+6,3,3)}px=Math.max(4,Math.min(W-5,px+((rand()-.48)*3|0)));py=Math.max(4,Math.min(H-5,py+((rand()-.5)*2|0)))}
-for(let y=17;y<=21;y++)for(let x=29;x<=33;x++)if(!['water','shallow'].includes(at(x,y))){ctx.fillStyle='#b89b70';ctx.fillRect(x*S,y*S,S,S)}
-function house(x,y){let a=x*S,b=y*S;ctx.fillStyle='#614b45';ctx.fillRect(a+3,b+7,10,7);ctx.fillStyle='#b96f55';ctx.fillRect(a+2,b+5,12,4);ctx.fillStyle='#e4bd7d';ctx.fillRect(a+6,b+9,3,5)}
-house(29,18);house(33,20);ctx.fillStyle=p.accent;ctx.fillRect(31*S+5,18*S+4,6,9);ctx.fillStyle='#fff0bd';ctx.fillRect(31*S+7,18*S+2,2,3);
+currentFeatures=[];
+const candidates=[];
+for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){
+ if(['grass','sand'].includes(at(x,y))&&['grass','sand'].includes(at(x+1,y))&&['grass','sand'].includes(at(x,y+1))) candidates.push({x,y});
+}
+function addFeature(type,x,y){
+ const feature={id:'feature-'+(currentFeatures.length+1),type,x,y};
+ currentFeatures.push(feature);
+ const a=x*S,b=y*S;
+ if(type==='house'){
+  ctx.fillStyle='#614b45';ctx.fillRect(a+3,b+7,10,7);
+  ctx.fillStyle='#b96f55';ctx.fillRect(a+2,b+5,12,4);
+  ctx.fillStyle='#e4bd7d';ctx.fillRect(a+6,b+9,3,5);
+ }else if(type==='ruins'){
+  ctx.fillStyle='#737b79';ctx.fillRect(a+2,b+8,12,6);ctx.fillRect(a+3,b+4,3,5);ctx.fillRect(a+10,b+2,3,7);
+  ctx.fillStyle='#aeb6a8';ctx.fillRect(a+6,b+9,4,2);
+ }else if(type==='temple'){
+  ctx.fillStyle='#b8a17a';ctx.fillRect(a+2,b+7,12,8);ctx.fillRect(a+4,b+3,8,4);
+  ctx.fillStyle='#e4d2a2';ctx.fillRect(a+6,b+9,4,6);ctx.fillRect(a+7,b+1,2,3);
+ }else if(type==='watchtower'){
+  ctx.fillStyle='#75604d';ctx.fillRect(a+5,b+4,7,11);ctx.fillStyle='#b7a07a';ctx.fillRect(a+3,b+2,11,4);
+  ctx.fillStyle='#e8d39a';ctx.fillRect(a+7,b+7,3,3);
+ }
+}
+function pickCandidate(used,minDistance){
+ for(let tries=0;tries<250;tries++){
+  if(!candidates.length)return null;
+  const c=candidates[Math.floor(rand()*candidates.length)];
+  if(used.every(q=>Math.hypot(q.x-c.x,q.y-c.y)>=minDistance))return c;
+ }
+ return null;
+}
+const used=[];
+const village=pickCandidate(used,0);
+if(village){
+ used.push(village);
+ for(let n=0;n<4;n++){
+  const c=pickCandidate(used,3);
+  if(!c)break;
+  used.push(c);
+  ctx.strokeStyle='#b99b68';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(village.x*S+8,village.y*S+8);ctx.lineTo(c.x*S+8,c.y*S+8);ctx.stroke();
+  addFeature('house',c.x,c.y);
+ }
+ ctx.fillStyle=p.accent;ctx.fillRect(village.x*S+5,village.y*S+4,6,10);
+ ctx.fillStyle='#fff0bd';ctx.fillRect(village.x*S+7,village.y*S+2,2,3);
+ currentFeatures.push({id:'feature-'+(currentFeatures.length+1),type:'village_center',x:village.x,y:village.y});
+}
+const landmarkCount=1+Math.floor(rand()*3);
+for(let n=0;n<landmarkCount;n++){
+ const c=pickCandidate(used,5);if(!c)break;used.push(c);
+ addFeature(rand()>.58?'ruins':rand()>.5?'temple':'watchtower',c.x,c.y);
+}
 for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(['grass','sand'].includes(at(x,y))){const r=rand();if(r>.987){ctx.fillStyle='#e8d58c';ctx.fillRect(x*S+5,y*S+5,2,2);ctx.fillRect(x*S+9,y*S+8,2,2)}else if(r>.979){ctx.fillStyle='#7d8580';ctx.fillRect(x*S+5,y*S+8,6,4)}}
 $('seedLabel').textContent='SEED: '+seed.toUpperCase();$('landStat').textContent=Math.round(land/(W*H)*100)+'%';$('featureStat').textContent=(trees+peaks+ruins).toLocaleString('es-AR');$('biomeStat').textContent=({temperate:'Templado',mystic:'Encantado',frozen:'Helado',volcanic:'Volcánico'})[biome]}
 function generate(){const seed=$('seed').value.trim().slice(0,24)||'WORLD';$('seed').value=seed;draw(seed,$('biome').value,$('water').value)}
@@ -79,7 +127,7 @@ settings:{biome:currentBiome,water:currentWater},
 dimensions:{width:W,height:H,tile_size:S,pixel_width:W*S,pixel_height:H*S},
 terrain:terrain.map(row=>row.slice()),
 legend:{water:'Agua profunda',shallow:'Agua poco profunda',sand:'Arena',grass:'Pradera',forest:'Bosque',rock:'Roca o montaña',snow:'Nieve'},
-features:[]
+features:currentFeatures.map(feature=>({...feature}))
 };
 const blob=new Blob([JSON.stringify(mapData,null,2)],{type:'application/json;charset=utf-8'});
 if(jsonObjectUrl)URL.revokeObjectURL(jsonObjectUrl);
