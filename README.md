@@ -48,8 +48,8 @@ También podés servir la carpeta con cualquier servidor estático local.
 ## Tecnologías
 
 - HTML5
-- CSS
-- JavaScript
+- CSS3
+- JavaScript (ES6+)
 - Canvas 2D API
 
 ## Publicación
