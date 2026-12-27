@@ -172,7 +172,7 @@ if(village){
   currentFeatures.push({id:'feature-'+(currentFeatures.length+1),type:'road',points:path.map(q=>({x:q.x,y:q.y}))});
   if(riverIndex>0){
    const q=path[riverIndex],before=path[Math.max(0,riverIndex-1)],after=path[Math.min(path.length-1,riverIndex+1)];
-   const horizontal=before.y!==after.y;
+   const horizontal=before.y===after.y;
    ctx.strokeStyle='#684d37';ctx.lineWidth=7;ctx.beginPath();
    if(horizontal){ctx.moveTo(q.x*S+3,q.y*S+8);ctx.lineTo(q.x*S+13,q.y*S+8)}
    else{ctx.moveTo(q.x*S+8,q.y*S+3);ctx.lineTo(q.x*S+8,q.y*S+13)}
@@ -197,7 +197,7 @@ try{
 const mapData={
 format:'worldseed-map',
 format_version:1,
-generator:{name:'Worldseed',version:'1.0.1'},
+generator:{name:'Worldseed',version:'1.0.2'},
 seed:currentSeed,
 settings:{biome:currentBiome,water:currentWater},
 dimensions:{width:W,height:H,tile_size:S,pixel_width:W*S,pixel_height:H*S},
