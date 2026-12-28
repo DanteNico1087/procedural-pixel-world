@@ -12,18 +12,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Check embedded JavaScript and required UI hooks
+      - name: Check application JavaScript
+        run: node --check app.js
+      - name: Check UI hooks and external script
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const match = html.match(/<script>([\s\S]*?)<\/script>/i);
-          if (!match) throw new Error('No inline application script found');
-          new Function(match[1]);
+          const app = fs.readFileSync('app.js', 'utf8');
           const requiredIds = ['world', 'seed', 'biome', 'water', 'generate', 'random', 'download', 'seedLabel', 'landStat', 'featureStat', 'biomeStat'];
           for (const id of requiredIds) {
             if (!new RegExp('id="' + id + '"').test(html)) throw new Error('Missing required UI element: ' + id);
           }
-          if (!html.includes('getContext(\'2d\'')) throw new Error('Canvas 2D context is not initialized');
+          if (!/<script\b[^>]*\bsrc=["']app\.js["'][^>]*><\/script>/i.test(html)) {
+            throw new Error('index.html does not load app.js');
+          }
+          if (!app.includes("getContext('2d'")) throw new Error('Canvas 2D context is not initialized in app.js');
           console.log('Worldseed smoke checks passed.');
           NODE
