@@ -5,21 +5,21 @@ const palettes={
 temperate:{water:'#286b91',shallow:'#398eaa',sand:'#d6bd78',grass:'#6eaa65',dark:'#397b58',tree:'#28634e',leaf:'#4d9663',rock:'#89949a',snow:'#dce9df',accent:'#e6d39a'},
 mystic:{water:'#315f83',shallow:'#4c8790',sand:'#b5a477',grass:'#63956d',dark:'#386b60',tree:'#28534e',leaf:'#65977b',rock:'#858a9b',snow:'#d3dfdc',accent:'#b9a5d7'},
 frozen:{water:'#315c83',shallow:'#6d9cae',sand:'#b9c7c1',grass:'#789a91',dark:'#537a77',tree:'#365e5c',leaf:'#779b8b',rock:'#8798a5',snow:'#e3f1f0',accent:'#b4dce7'},
-volcanic:{water:'#254f70',shallow:'#367b86',sand:'#bd9462',grass:'#7c8954',dark:'#526b42',tree:'#354e3c',leaf:'#71834c',rock:'#77747b',snow:'#d7c7b8',accent:'#d98756'}};
+volcanic:{water:'#254f70',shallow:'#367b86',sand:'#bd9462',grass:'#7c8954',dark:'#526b42',tree:'#354e3c',leaf:'#71834c',rock:'#77747b',snow:'#d7c7b8',lava:'#e85b2a',lavaDark:'#8e3029',accent:'#f0a05a'}};
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function noise(rand,cols,rows){const g=Array.from({length:rows+1},()=>Array.from({length:cols+1},rand));return(x,y)=>{let gx=x/W*cols,gy=y/H*rows,ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);return(g[iy][ix]*(1-fx)+g[iy][ix+1]*fx)*(1-fy)+(g[iy+1][ix]*(1-fx)+g[iy+1][ix+1]*fx)*fy}}
 function draw(seed,biome,water){
 currentSeed=seed;currentBiome=biome;currentWater=water;const rand=rng(hash(seed+'|'+biome+'|'+water)),elev=noise(rand,8,6),detail=noise(rand,19,14),moist=noise(rand,9,8),p=palettes[biome],grid=Array.from({length:H},()=>Array(W).fill('water'));terrain=grid;let land=0,trees=0,peaks=0,ruins=1;
 const at=(x,y)=>y>=0&&y<H&&x>=0&&x<W?grid[y][x]:'water',line=water==='low'?.37:water==='high'?.49:.43;
-for(let y=0;y<H;y++)for(let x=0;x<W;x++){const nx=(x-W/2)/(W*.52),ny=(y-H/2)/(H*.52),edge=Math.sqrt(nx*nx+ny*ny),e=elev(x,y)*.62+detail(x,y)*.38-edge*.43,h=e-line;let t='water';if(h>-.075)t='shallow';if(h>-.025)t='sand';if(h>.025)t='grass';if(h>.15&&moist(x,y)>.49)t='forest';if(h>.22&&detail(x,y)>.56)t='rock';if(h>.31&&detail(x,y)>.62)t='snow';if(biome==='frozen'&&t==='grass')t='snow';if(biome==='volcanic'&&t==='snow')t='rock';grid[y][x]=t;if(!['water','shallow'].includes(t))land++}
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const nx=(x-W/2)/(W*.52),ny=(y-H/2)/(H*.52),edge=Math.sqrt(nx*nx+ny*ny),e=elev(x,y)*.62+detail(x,y)*.38-edge*.43,h=e-line;let t='water';if(h>-.075)t='shallow';if(h>-.025)t='sand';if(h>.025)t='grass';if(h>.15&&moist(x,y)>.49)t='forest';if(h>.22&&detail(x,y)>.56)t='rock';if(h>.31&&detail(x,y)>.62)t='snow';if(biome==='frozen'&&t==='grass')t='snow';if(biome==='volcanic'&&t==='snow')t='rock';if(biome==='volcanic'&&t==='grass'&&detail(x,y)>.57)t='lava';grid[y][x]=t;if(!['water','shallow'].includes(t))land++}
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x],px=x*S,py=y*S;ctx.fillStyle=t==='forest'?p.dark:p[t];ctx.fillRect(px,py,S,S);const r=rand();
 if(t==='water'){ctx.fillStyle='#b0dce0';if(r>.76){ctx.fillRect(px+4,py+5,5,1);ctx.fillRect(px+9,py+6,2,1)}}
 else if(t==='shallow'){ctx.fillStyle='#b7d7b3';if(r>.6)ctx.fillRect(px+3,py+9,4,1)}
 else if(t==='sand'){ctx.fillStyle='#b99e65';ctx.fillRect(px+(r*10|0)+2,py+(rand()*10|0)+2,2,2)}
 else if(t==='grass'){ctx.fillStyle=r>.5?'#8ac078':'#548e60';ctx.fillRect(px+3+(r*8|0),py+4+(rand()*8|0),2,2)}
 else if(t==='forest'){ctx.fillStyle='#397b58';ctx.fillRect(px+2,py+2,12,12);ctx.fillStyle=p.tree;ctx.fillRect(px+4,py+3,8,9);ctx.fillStyle=p.leaf;ctx.fillRect(px+3,py+2,7,5);ctx.fillRect(px+7,py+6,6,5);ctx.fillStyle='#765b42';ctx.fillRect(px+7,py+10,2,4);trees++}
-else if(t==='rock'){ctx.fillStyle='#626f7a';ctx.fillRect(px+2,py+7,12,7);ctx.fillStyle='#aab4b7';ctx.fillRect(px+5,py+3,7,6);ctx.fillStyle='#d2d8d3';ctx.fillRect(px+7,py+3,3,2);peaks++}
+else if(t==='lava'){ctx.fillStyle=p.lavaDark;ctx.fillRect(px,py,S,S);ctx.fillStyle=p.lava;ctx.fillRect(px+2,py+3,8,3);ctx.fillRect(px+7,py+9,7,3);ctx.fillStyle='#ffbd62';ctx.fillRect(px+4,py+4,4,1);ctx.fillRect(px+9,py+10,3,1)}\nelse if(t==='rock'){ctx.fillStyle='#626f7a';ctx.fillRect(px+2,py+7,12,7);ctx.fillStyle='#aab4b7';ctx.fillRect(px+5,py+3,7,6);ctx.fillStyle='#d2d8d3';ctx.fillRect(px+7,py+3,3,2);peaks++}
 else if(t==='snow'){ctx.fillStyle='#a8c3c6';ctx.fillRect(px+2,py+8,12,6);ctx.fillStyle='#f2f6ed';ctx.fillRect(px+5,py+3,8,7);ctx.fillRect(px+3,py+7,5,4);peaks++}}
 currentFeatures=[];
 const riverCells=[];
@@ -165,37 +165,41 @@ function generate(){const seed=$('seed').value.trim().slice(0,24)||'WORLD';$('se
 $('generate').addEventListener('click',generate);$('random').addEventListener('click',()=>{const words=['MISTRAL','EMBER','FERN','SOLSTICE','WILLOW','AURORA','THISTLE','MOON'];$('seed').value=words[Math.random()*words.length|0]+'-'+Math.random().toString(36).slice(2,7).toUpperCase();generate()});
 $('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});
 $('download').addEventListener('click',()=>{const a=document.createElement('a');a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
-let jsonObjectUrl=null;
 $('exportJson').addEventListener('click',()=>{
-try{
-const mapData={
-format:'worldseed-map',
-format_version:1,
-generator:{name:'Worldseed',version:'1.0.2'},
-seed:currentSeed,
-settings:{biome:currentBiome,water:currentWater},
-dimensions:{width:W,height:H,tile_size:S,pixel_width:W*S,pixel_height:H*S},
-terrain:terrain.map(row=>row.slice()),
-legend:{water:'Agua profunda',shallow:'Agua poco profunda',river:'Río',sand:'Arena',grass:'Pradera',forest:'Bosque',rock:'Roca o montaña',snow:'Nieve'},
-features:currentFeatures.map(feature=>({...feature}))
-};
-const blob=new Blob([JSON.stringify(mapData,null,2)],{type:'application/json;charset=utf-8'});
-if(jsonObjectUrl)URL.revokeObjectURL(jsonObjectUrl);
-jsonObjectUrl=URL.createObjectURL(blob);
-const link=$('jsonDownloadLink');
-link.href=jsonObjectUrl;
-link.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.json';
-link.hidden=false;
-$('jsonStatus').textContent='Archivo preparado. Tocá “Descargar archivo JSON” para guardarlo.';
-}catch(error){$('jsonStatus').textContent='No se pudo preparar el JSON: '+error.message;}
-});;generate();
-const fx=document.getElementById('fx'),fctx=fx.getContext('2d');
-let motes=[],moteSeed=0;
-function resetMotes(){const r=rng(hash(currentSeed+'|ambience'));motes=[];for(let i=0;i<44;i++)motes.push({x:r()*W*S,y:r()*H*S,phase:r()*6.28,speed:.25+r()*.65,size:1+(r()*2|0)});moteSeed=hash(currentSeed)}
-function animate(now){if(moteSeed!==hash(currentSeed))resetMotes();const t=now/1000;fctx.clearRect(0,0,fx.width,fx.height);
-for(let y=0;y<H;y++)for(let x=0;x<W;x++){const tile=terrain[y]?.[x];if(tile!=='water'&&tile!=='shallow')continue;const phase=(x*1.71+y*2.37)%6.28,cycle=(t*.8+phase)%5;if(cycle<1.8){const xx=x*S+((cycle/1.8)*9|0)+2,yy=y*S+7+Math.sin(t*2+phase)*2;fctx.fillStyle=tile==='water'?'rgba(190,235,231,.48)':'rgba(225,241,207,.55)';fctx.fillRect(xx,yy,4,1)}}
-for(const m of motes){m.x+=Math.sin(t*.7+m.phase)*.18;m.y-=m.speed*.22;if(m.y<0)m.y=H*S-1;const tx=Math.max(0,Math.min(W-1,Math.floor(m.x/S))),ty=Math.max(0,Math.min(H-1,Math.floor(m.y/S)));if(terrain[ty]?.[tx]==='forest'){const pulse=.35+.65*(.5+.5*Math.sin(t*2.8+m.phase));fctx.fillStyle='rgba(255,231,139,'+pulse+')';fctx.fillRect(m.x,m.y,m.size,m.size);if(pulse>.82){fctx.fillStyle='rgba(255,238,176,.2)';fctx.fillRect(m.x-2,m.y-2,m.size+4,m.size+4)}}}
-for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(terrain[y]?.[x]==='forest'&&Math.sin(t*1.7+x*.8+y*.43)>.94){fctx.fillStyle='rgba(178,224,128,.65)';fctx.fillRect(x*S+5,y*S+3,2,1)}
-requestAnimationFrame(animate)}
-resetMotes();requestAnimationFrame(animate);
+ try{
+  const mapData={
+   format:'worldseed-map',format_version:1,
+   generator:{name:'Worldseed',version:'1.0.3'},
+   seed:currentSeed,settings:{biome:currentBiome,water:currentWater},
+   dimensions:{width:W,height:H,tile_size:S,pixel_width:W*S,pixel_height:H*S},
+   terrain:terrain.map(row=>row.slice()),
+   legend:{water:'Agua profunda',shallow:'Agua poco profunda',river:'Río',sand:'Arena',grass:'Pradera',forest:'Bosque',rock:'Roca o montaña',snow:'Nieve',lava:'Lava'},
+   features:currentFeatures.map(feature=>({...feature}))
+  };
+  const blob=new Blob([JSON.stringify(mapData,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.json';
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('actionStatus').textContent='Descarga JSON iniciada.';
+ }catch(error){$('actionStatus').textContent='No se pudo descargar el JSON: '+error.message;}
+});
+$('shareWorld').addEventListener('click',async()=>{
+ const url=new URL(window.location.href);
+ url.hash=new URLSearchParams({seed:currentSeed,biome:currentBiome,water:currentWater}).toString();
+ try{
+  await navigator.clipboard.writeText(url.toString());
+  $('actionStatus').textContent='Enlace del mundo copiado. Podés compartirlo.';
+ }catch(error){
+  window.prompt('Copiá este enlace para compartir el mundo:',url.toString());
+  $('actionStatus').textContent='Se preparó el enlace para compartir.';
+ }
+});
+function loadSharedSettings(){
+ const params=new URLSearchParams(window.location.hash.slice(1));
+ const seed=params.get('seed'),biome=params.get('biome'),water=params.get('water');
+ if(seed)$('seed').value=seed.slice(0,24);
+ if(['temperate','mystic','frozen','volcanic'].includes(biome))$('biome').value=biome;
+ if(['low','normal','high'].includes(water))$('water').value=water;
+}
+loadSharedSettings();generate();
 })();
