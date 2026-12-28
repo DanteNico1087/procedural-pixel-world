@@ -161,9 +161,9 @@ if(village){
 }
 for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(['grass','sand'].includes(at(x,y))){const r=rand();if(r>.987){ctx.fillStyle='#e8d58c';ctx.fillRect(x*S+5,y*S+5,2,2);ctx.fillRect(x*S+9,y*S+8,2,2)}else if(r>.979){ctx.fillStyle='#7d8580';ctx.fillRect(x*S+5,y*S+8,6,4)}}
 $('seedLabel').textContent='SEED: '+seed.toUpperCase();$('landStat').textContent=Math.round(land/(W*H)*100)+'%';$('featureStat').textContent=(trees+peaks+currentFeatures.length).toLocaleString('es-AR');$('biomeStat').textContent=({temperate:'Templado',mystic:'Encantado',frozen:'Helado',volcanic:'Volcánico'})[biome]}
-function generate(){const seed=$('seed').value.trim().slice(0,24)||'WORLD';$('seed').value=seed;draw(seed,$('biome').value,$('water').value)}
+function updatePending(){const changed=$('seed').value.trim()!==currentSeed||$('biome').value!==currentBiome||$('water').value!==currentWater;$('generate').classList.toggle('pending',changed);$('generate').setAttribute('aria-label',changed?'Hay cambios sin aplicar. Generar mundo':'Generar mundo');}\nfunction generate(){const seed=$('seed').value.trim().slice(0,24)||'WORLD';$('seed').value=seed;draw(seed,$('biome').value,$('water').value);updatePending()}
 $('generate').addEventListener('click',generate);$('random').addEventListener('click',()=>{const words=['MISTRAL','EMBER','FERN','SOLSTICE','WILLOW','AURORA','THISTLE','MOON'];$('seed').value=words[Math.random()*words.length|0]+'-'+Math.random().toString(36).slice(2,7).toUpperCase();generate()});
-$('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});
+$('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});\n['seed','biome','water'].forEach(id=>$(id).addEventListener('input',updatePending));
 $('download').addEventListener('click',()=>{const a=document.createElement('a');a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
 $('exportJson').addEventListener('click',()=>{
  try{
