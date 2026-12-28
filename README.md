@@ -1,6 +1,6 @@
 # Worldseed — Procedural Pixel Worlds
 
-Worldseed es un generador interactivo de mapas pixel art creado con algoritmos procedurales. Permite crear mundos 2D para explorar ideas y prototipar escenarios de videojuegos, con una semilla que hace reproducible cada generación.
+Worldseed es un generador interactivo de mapas pixel art creado con algoritmos procedurales. Permite crear mundos 2D para explorar ideas y prototipar escenarios de videojuegos, con una semilla y ajustes que permiten reproducir cada generación.
 
 ## Demo
 
@@ -11,14 +11,15 @@ Abrí la demo en el navegador para generar y explorar mapas sin instalar nada.
 ## Características
 
 - **Mundos reproducibles:** la misma semilla y configuración generan el mismo mapa.
-- **Cuatro biomas:** tierras templadas, bosque encantado, tierras heladas e islas volcánicas.
+- **Cuatro biomas:** tierras templadas, bosque encantado, tierras heladas e islas volcánicas con roca y lava.
 - **Tres niveles de agua** para modificar la distribución del terreno.
 - **Terreno procedural:** costas, zonas de agua, vegetación, montañas y variaciones de altura simuladas mediante ruido interpolado de varias escalas.
 - **Elementos del mundo:** asentamiento, casas, ruinas, templos y torres de vigilancia.
 - **Ríos, caminos y puentes** generados según la distribución del terreno.
 - **Detalles animados:** reflejos sobre el agua y pequeños efectos ambientales.
 - **Exportación PNG** para guardar una imagen del mapa.
-- **Exportación JSON** para conservar la información del mundo y utilizarla como base en otros proyectos.
+- **Descarga JSON** para conservar la información del mundo y utilizarla como base en otros proyectos.
+- **Compartir mundos:** enlaces que conservan la semilla, el bioma y el nivel de agua.
 - **Diseño horizontal adaptable** a escritorio y dispositivos móviles.
 
 ## Cómo usarlo
@@ -28,7 +29,7 @@ Abrí la demo en el navegador para generar y explorar mapas sin instalar nada.
 3. Ingresá o conservá la semilla para controlar la generación.
 4. Presioná **Generar mundo** para aplicar la configuración.
 5. Usá **Sorpréndeme** para obtener una combinación aleatoria.
-6. Descargá el resultado como PNG o prepará el archivo JSON para guardarlo.
+6. Descargá el resultado como PNG o JSON. Usá **Compartir mundo** para copiar un enlace que reconstruye la misma configuración.
 
 ## Exportación JSON
 
