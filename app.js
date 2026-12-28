@@ -19,7 +19,8 @@ else if(t==='shallow'){ctx.fillStyle='#b7d7b3';if(r>.6)ctx.fillRect(px+3,py+9,4,
 else if(t==='sand'){ctx.fillStyle='#b99e65';ctx.fillRect(px+(r*10|0)+2,py+(rand()*10|0)+2,2,2)}
 else if(t==='grass'){ctx.fillStyle=r>.5?'#8ac078':'#548e60';ctx.fillRect(px+3+(r*8|0),py+4+(rand()*8|0),2,2)}
 else if(t==='forest'){ctx.fillStyle='#397b58';ctx.fillRect(px+2,py+2,12,12);ctx.fillStyle=p.tree;ctx.fillRect(px+4,py+3,8,9);ctx.fillStyle=p.leaf;ctx.fillRect(px+3,py+2,7,5);ctx.fillRect(px+7,py+6,6,5);ctx.fillStyle='#765b42';ctx.fillRect(px+7,py+10,2,4);trees++}
-else if(t==='lava'){ctx.fillStyle=p.lavaDark;ctx.fillRect(px,py,S,S);ctx.fillStyle=p.lava;ctx.fillRect(px+2,py+3,8,3);ctx.fillRect(px+7,py+9,7,3);ctx.fillStyle='#ffbd62';ctx.fillRect(px+4,py+4,4,1);ctx.fillRect(px+9,py+10,3,1)}\nelse if(t==='rock'){ctx.fillStyle='#626f7a';ctx.fillRect(px+2,py+7,12,7);ctx.fillStyle='#aab4b7';ctx.fillRect(px+5,py+3,7,6);ctx.fillStyle='#d2d8d3';ctx.fillRect(px+7,py+3,3,2);peaks++}
+else if(t==='lava'){ctx.fillStyle=p.lavaDark;ctx.fillRect(px,py,S,S);ctx.fillStyle=p.lava;ctx.fillRect(px+2,py+3,8,3);ctx.fillRect(px+7,py+9,7,3);ctx.fillStyle='#ffbd62';ctx.fillRect(px+4,py+4,4,1);ctx.fillRect(px+9,py+10,3,1)}
+else if(t==='rock'){ctx.fillStyle='#626f7a';ctx.fillRect(px+2,py+7,12,7);ctx.fillStyle='#aab4b7';ctx.fillRect(px+5,py+3,7,6);ctx.fillStyle='#d2d8d3';ctx.fillRect(px+7,py+3,3,2);peaks++}
 else if(t==='snow'){ctx.fillStyle='#a8c3c6';ctx.fillRect(px+2,py+8,12,6);ctx.fillStyle='#f2f6ed';ctx.fillRect(px+5,py+3,8,7);ctx.fillRect(px+3,py+7,5,4);peaks++}}
 currentFeatures=[];
 const riverCells=[];
@@ -161,9 +162,11 @@ if(village){
 }
 for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)if(['grass','sand'].includes(at(x,y))){const r=rand();if(r>.987){ctx.fillStyle='#e8d58c';ctx.fillRect(x*S+5,y*S+5,2,2);ctx.fillRect(x*S+9,y*S+8,2,2)}else if(r>.979){ctx.fillStyle='#7d8580';ctx.fillRect(x*S+5,y*S+8,6,4)}}
 $('seedLabel').textContent='SEED: '+seed.toUpperCase();$('landStat').textContent=Math.round(land/(W*H)*100)+'%';$('featureStat').textContent=(trees+peaks+currentFeatures.length).toLocaleString('es-AR');$('biomeStat').textContent=({temperate:'Templado',mystic:'Encantado',frozen:'Helado',volcanic:'Volcánico'})[biome]}
-function updatePending(){const changed=$('seed').value.trim()!==currentSeed||$('biome').value!==currentBiome||$('water').value!==currentWater;$('generate').classList.toggle('pending',changed);$('generate').setAttribute('aria-label',changed?'Hay cambios sin aplicar. Generar mundo':'Generar mundo');}\nfunction generate(){const seed=$('seed').value.trim().slice(0,24)||'WORLD';$('seed').value=seed;draw(seed,$('biome').value,$('water').value);updatePending()}
+function updatePending(){const changed=$('seed').value.trim()!==currentSeed||$('biome').value!==currentBiome||$('water').value!==currentWater;$('generate').classList.toggle('pending',changed);$('generate').setAttribute('aria-label',changed?'Hay cambios sin aplicar. Generar mundo':'Generar mundo');}
+function generate(){const seed=$('seed').value.trim().slice(0,24)||'WORLD';$('seed').value=seed;draw(seed,$('biome').value,$('water').value);updatePending()}
 $('generate').addEventListener('click',generate);$('random').addEventListener('click',()=>{const words=['MISTRAL','EMBER','FERN','SOLSTICE','WILLOW','AURORA','THISTLE','MOON'];$('seed').value=words[Math.random()*words.length|0]+'-'+Math.random().toString(36).slice(2,7).toUpperCase();generate()});
-$('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});\n['seed','biome','water'].forEach(id=>$(id).addEventListener('input',updatePending));
+$('seed').addEventListener('keydown',e=>{if(e.key==='Enter')generate()});
+['seed','biome','water'].forEach(id=>$(id).addEventListener('input',updatePending));
 $('download').addEventListener('click',()=>{const a=document.createElement('a');a.download='worldseed-'+currentSeed.toLowerCase().replace(/[^a-z0-9-]/g,'-')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
 $('exportJson').addEventListener('click',()=>{
  try{
